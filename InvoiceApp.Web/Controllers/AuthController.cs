@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using InvoiceApp.Application.Users.GetByUsername;
 using InvoiceApp.Application.Users.Login;
 using InvoiceApp.Web.Models.ViewModels;
 using MediatR;
@@ -30,8 +31,10 @@ public class AuthController : Controller
         var isAuth = await _mediator.Send(new LoginUserCommand(model.Username, model.Password));
         if (isAuth)
         {
+            var userData = await _mediator.Send(new GetUserByUsernameQuery(model.Username));
             var claims = new List<Claim> {
-                new Claim(ClaimTypes.Name, model.Username)
+                new Claim(ClaimTypes.Name, userData.UserName),
+                new Claim(ClaimTypes.Role, userData.RoleName) // Or "Admin" based on your logic
             };
             var identity = new ClaimsIdentity(claims, "MyCookieAuth");
             var principal = new ClaimsPrincipal(identity);
@@ -45,7 +48,8 @@ public class AuthController : Controller
             return View(model);
         }    
     }
-
+    
+    [HttpPost]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync("MyCookieAuth");

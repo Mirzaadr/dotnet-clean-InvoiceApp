@@ -30,6 +30,14 @@ public static class SeedData
         var context = serviceProvider.GetRequiredService<InMemoryDbContext>();
         var hasher = serviceProvider.GetRequiredService<IPasswordHasher>();
 
+        var adminRole = Role.Create("Admin", "System Administrator with full access");
+        var makerRole = Role.Create("Maker", "Can create and edit draft invoices");
+        var checkerRole = Role.Create("Checker", "Can review and approve invoices");
+
+        context.Roles.Add(adminRole);
+        context.Roles.Add(makerRole);
+        context.Roles.Add(checkerRole);
+
         int clientCount = 50;
         int productCount = 300;
         int invoiceCount = 100;
@@ -96,6 +104,17 @@ public static class SeedData
 
         context.Users.Add(User.Create(
             "admin",
-            hasher.Hash("password123")));
+            hasher.Hash("password123"),
+            adminRole.Id));
+
+        context.Users.Add(User.Create(
+            "maker",
+            hasher.Hash("password123"),
+            makerRole.Id));
+
+        context.Users.Add(User.Create(
+            "checker",
+            hasher.Hash("password123"),
+            checkerRole.Id));
     }
 }

@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
 
         // Services
         services.AddSingleton<IInvoiceNumberGenerator, InvoiceNumberGenerator>();

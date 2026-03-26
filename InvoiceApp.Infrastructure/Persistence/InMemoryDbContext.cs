@@ -14,6 +14,7 @@ public class InMemoryDbContext : IUnitOfWork
     public List<Product> Products { get; set; } 
     public List<Client> Clients { get; set; }
     public List<User> Users { get; set; }
+    public List<Role> Roles { get; set; }
 
     public InMemoryDbContext(IDomainEventsDispatcher dispatcher)
     {
@@ -21,6 +22,7 @@ public class InMemoryDbContext : IUnitOfWork
         Products = new List<Product>();
         Clients = new List<Client>();
         Users = new List<User>();
+        Roles = new List<Role>();
         _dispatcher = dispatcher;
     }
 
@@ -41,6 +43,10 @@ public class InMemoryDbContext : IUnitOfWork
         else if (typeof(TEntity) == typeof(User) && entity is not null)
         {
             Users.Add((entity as User)!);
+        }
+        else if (typeof(TEntity) == typeof(Role) && entity is not null)
+        {
+            Roles.Add((entity as Role)!);
         }
     }
 

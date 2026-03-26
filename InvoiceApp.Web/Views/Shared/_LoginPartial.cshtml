@@ -1,22 +1,44 @@
-@using Microsoft.AspNetCore.Identity
 @{
+    // Check if the user is authenticated via your custom scheme
     bool IsSignedIn = User.Identity?.IsAuthenticated ?? false;
+    string userName = User.Identity?.Name ?? "User";
+    string userRole = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value ?? "No Role";
+    
+    // Get the first letter for the avatar
+    string initial = !string.IsNullOrEmpty(userName) ? userName[0].ToString().ToUpper() : "U";
+
+    // Access roles if you've added them to your claims
+    bool isAdmin = User.IsInRole("Admin");
 }
 
 <ul class="navbar-nav ms-auto">
-  @if (IsSignedIn)
-  {
-      <li class="nav-item">
-          <a class="nav-link text-dark" asp-controller="Auth" asp-action="Logout" method="post">Logout</a>
-      </li>
-  }
-  else
-  {
-      <li class="nav-item">
-          <a class="nav-link text-dark" asp-controller="Auth" asp-action="Login">Login</a>
-      </li>
-      @* <li class="nav-item">
-          <a class="nav-link text-dark" asp-controller="Auth" asp-action="Register">Register</a>
-      </li> *@
-  }
+    @if (IsSignedIn)
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" 
+                     style="width: 32px; height: 32px; font-weight: bold; font-size: 0.9rem;">
+                    @initial
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="navbarDropdown">
+                <li class="px-3 py-2">
+                    <div class="fw-bold text-truncate" style="max-width: 150px;">@userName</div>
+                    <small class="text-muted">@userRole</small>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                        <button type="submit" class="dropdown-item text-danger">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Auth" asp-action="Login">Login</a>
+        </li>
+    }
 </ul>
